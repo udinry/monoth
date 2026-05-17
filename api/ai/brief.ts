@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { cached } from '../_cache.js'
-import { requireAuth } from '../_auth.js'
+import { generateGeminiText, hasGeminiApiKey } from '../_gemini.js'
 
 const ALLOWED_ORIGINS = [
   /^https?:\/\/.*\.monoth\.app$/,
@@ -63,40 +63,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const userId = await requireAuth(req, res)
-  if (!userId) return
+  if (!hasGeminiApiKey()) {
+    return res.status(503).json({ error: 'Gemini is not configured' })
+  }
 
-  const userKey = `ai:brief:${userId}`
+  const cacheKey = 'ai:brief:public'
 
   try {
     const { data, stale } = await cached<{ brief: string; generatedAt: number }>(
-      userKey,
+      cacheKey,
       HOUR_MS,
       async () => {
         const market = await fetchMarketSnapshot()
         const prompt = buildPrompt(market)
-
-        const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': process.env.ANTHROPIC_API_KEY ?? '',
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: 'claude-haiku-4-5-20251001',
-            max_tokens: 512,
-            messages: [{ role: 'user', content: prompt }],
-          }),
+        const brief = await generateGeminiText(prompt, {
+          maxOutputTokens: 768,
+          temperature: 0.4,
+          thinkingBudget: 0,
         })
-
-        if (!aiRes.ok) {
-          const body = await aiRes.json().catch(() => ({}))
-          throw new Error(body.error?.message ?? `Anthropic error ${aiRes.status}`)
-        }
-
-        const aiData = await aiRes.json()
-        const brief = aiData.content?.[0]?.text ?? ''
         return { brief, generatedAt: Date.now() }
       }
     )

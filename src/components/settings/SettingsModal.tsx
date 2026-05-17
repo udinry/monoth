@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { X, Check } from 'lucide-react'
 import { usePanelStore } from '@/stores'
 import { useLayoutStore } from '@/stores/layout-store'
 import { LAYOUTS, type LayoutPanel } from '@/config/layouts'
 import type { PanelId } from '@/types'
+import { applyStoredLayout, fetchAccountMarketsLayout, saveAccountMarketsLayout, type SavedMarketsLayout } from '@/services/udbhav-layout'
 
 const CATEGORIES = [
   { label: 'All', filter: () => true },
@@ -50,6 +51,10 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [topTab, setTopTab] = useState<'layouts' | 'panels'>('panels')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
+  const [accountState, setAccountState] = useState<'idle' | 'checking' | 'anonymous' | 'ready' | 'saving' | 'loading' | 'error'>('idle')
+  const [accountLayout, setAccountLayout] = useState<SavedMarketsLayout | null>(null)
+  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const [accountMessage, setAccountMessage] = useState('')
   const panels = usePanelStore((s) => s.panels)
   const togglePanel = usePanelStore((s) => s.togglePanel)
   const resetPanels = usePanelStore((s) => s.resetPanels)
@@ -64,6 +69,102 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   })
 
   const enabledCount = panels.filter((p) => p.enabled).length
+
+  useEffect(() => {
+    if (!open || topTab !== 'layouts') return
+
+    let cancelled = false
+
+    async function loadAccountLayout() {
+      setAccountState('checking')
+      setAccountMessage('')
+
+      try {
+        const response = await fetchAccountMarketsLayout()
+        if (cancelled) return
+
+        if (!response.authenticated) {
+          setAccountLayout(null)
+          setSavedAt(null)
+          setAccountState('anonymous')
+          return
+        }
+
+        setAccountLayout(response.layout)
+        setSavedAt(response.saved_at ?? null)
+        setAccountState('ready')
+      } catch {
+        if (cancelled) return
+        setAccountState('error')
+        setAccountMessage('Failed to reach account settings.')
+      }
+    }
+
+    loadAccountLayout()
+    return () => {
+      cancelled = true
+    }
+  }, [open, topTab])
+
+  async function handleSaveLayout() {
+    setAccountState('saving')
+    setAccountMessage('')
+
+    try {
+      const response = await saveAccountMarketsLayout()
+      if (!response.authenticated) {
+        setAccountState('anonymous')
+        setAccountMessage('Sign in on udbhav.uk to save layouts.')
+        return
+      }
+
+      const refreshed = await fetchAccountMarketsLayout()
+      setAccountLayout(refreshed.layout)
+      setSavedAt(refreshed.saved_at ?? response.saved_at ?? null)
+      setAccountState('ready')
+      setAccountMessage('Saved to your Udbhav.uk account.')
+    } catch {
+      setAccountState('error')
+      setAccountMessage('Failed to save layout.')
+    }
+  }
+
+  async function handleLoadLayout() {
+    setAccountState('loading')
+    setAccountMessage('')
+
+    try {
+      const response = await fetchAccountMarketsLayout()
+      if (!response.authenticated) {
+        setAccountState('anonymous')
+        setAccountMessage('Sign in on udbhav.uk to load saved layouts.')
+        return
+      }
+      if (!response.layout) {
+        setAccountState('ready')
+        setAccountLayout(null)
+        setSavedAt(response.saved_at ?? null)
+        setAccountMessage('No saved layout found yet.')
+        return
+      }
+
+      applyStoredLayout(response.layout)
+      setAccountLayout(response.layout)
+      setSavedAt(response.saved_at ?? null)
+      setAccountState('ready')
+      setAccountMessage('Loaded saved layout.')
+    } catch {
+      setAccountState('error')
+      setAccountMessage('Failed to load layout.')
+    }
+  }
+
+  function savedLabel() {
+    if (!savedAt) return 'No saved account layout yet.'
+    const parsed = new Date(savedAt)
+    if (Number.isNaN(parsed.getTime())) return 'Saved to your Udbhav.uk account.'
+    return `Last saved ${parsed.toLocaleString()}.`
+  }
 
   return (
     <AnimatePresence>
@@ -107,6 +208,36 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             {/* Layouts tab */}
             {topTab === 'layouts' && (
               <div className="flex-1 overflow-auto p-4">
+                <div className="mb-4 rounded-sm border border-border/40 bg-muted/20 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-foreground">
+                    Udbhav.uk Account
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Save your current panel visibility, order, and spans to your logged-in Udbhav.uk account.
+                  </p>
+                  <p className="mt-2 text-[10px] text-muted-foreground">
+                    {accountState === 'anonymous' ? 'Sign in on udbhav.uk to sync layouts across devices.' : savedLabel()}
+                  </p>
+                  {accountMessage && (
+                    <p className="mt-2 text-[10px] text-foreground">{accountMessage}</p>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      onClick={handleSaveLayout}
+                      disabled={accountState === 'checking' || accountState === 'saving'}
+                      className="text-[10px] uppercase tracking-wider px-3 h-7 rounded-sm bg-foreground text-background font-medium disabled:opacity-50"
+                    >
+                      {accountState === 'saving' ? 'Saving...' : 'Save Current Layout'}
+                    </button>
+                    <button
+                      onClick={handleLoadLayout}
+                      disabled={accountState === 'checking' || accountState === 'loading' || !accountLayout}
+                      className="text-[10px] uppercase tracking-wider px-3 h-7 rounded-sm border border-border/40 text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    >
+                      {accountState === 'loading' ? 'Loading...' : 'Load Saved Layout'}
+                    </button>
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {LAYOUTS.map((layout) => {
                     const active = activeLayoutId === layout.id

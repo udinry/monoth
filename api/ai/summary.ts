@@ -1,12 +1,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { cors } from '../_cors.js'
 import { cached } from '../_cache.js'
+import { generateGeminiText, hasGeminiApiKey } from '../_gemini.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (cors(req, res)) return
 
-  const groqKey = process.env.GROQ_API_KEY
-  if (!groqKey) {
+  if (!hasGeminiApiKey()) {
     return res.status(200).json({ summary: null, reason: 'no_api_key' })
   }
 
@@ -36,24 +36,14 @@ Top Crypto: ${JSON.stringify(crypto.map((c: any) => ({ name: c.name, price: c.cu
 
 Format: bullet points only, each under 20 words.`
 
-      const aiRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'user', content: prompt }],
-          max_tokens: 256,
-          temperature: 0.3,
-        }),
+      const summary = await generateGeminiText(prompt, {
+        maxOutputTokens: 384,
+        temperature: 0.3,
+        thinkingBudget: 0,
       })
 
-      if (!aiRes.ok) throw new Error(`Groq error: ${aiRes.status}`)
-      const aiData = await aiRes.json()
       return {
-        summary: aiData.choices?.[0]?.message?.content ?? '',
+        summary,
         generatedAt: Date.now(),
       }
     })

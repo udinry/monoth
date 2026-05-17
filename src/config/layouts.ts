@@ -27,24 +27,26 @@ export const LAYOUTS: LayoutConfig[] = [
       // Row 3-4: headlines(2) + market radar(1)
       { id: 'headlines',           col: 2, row: 2 },
       { id: 'market-radar',        col: 1, row: 2 },
-      // Row 5-6: sector heatmap(2) + central banks(1)
+      // Row 5-6: full-width PizzINT feed
+      { id: 'pizzint-feed',        col: 3, row: 2 },
+      // Row 7-8: sector heatmap(2) + central banks(1)
       { id: 'sector-heatmap',      col: 2, row: 2 },
       { id: 'central-banks',       col: 1, row: 2 },
-      // Row 7: forex(2) + fixed income(1)
+      // Row 9: forex(2) + fixed income(1)
       { id: 'forex',               col: 2, row: 1 },
       { id: 'fixed-income',        col: 1, row: 1 },
-      // Row 8: crypto(2) + commodities(1)
+      // Row 10: crypto(2) + commodities(1)
       { id: 'crypto',              col: 2, row: 1 },
       { id: 'commodities',         col: 1, row: 1 },
-      // Row 9-10: economic data(2) + macro signals(1)
+      // Row 11-12: economic data(2) + macro signals(1)
       { id: 'economic-data',       col: 2, row: 2 },
       { id: 'macro-signals',       col: 1, row: 2 },
-      // Row 11-12: correlation engine(2) + world clock(1)
+      // Row 13-14: correlation engine(2) + world clock(1)
       { id: 'correlation-engine',  col: 2, row: 2 },
       { id: 'world-clock',         col: 1, row: 2 },
-      // Row 13: daily brief(2) + geopolitics(1)
+      // Row 15: daily brief(2) + geo odds(1)
       { id: 'daily-brief',         col: 2, row: 1 },
-      { id: 'geopolitics',         col: 1, row: 1 },
+      { id: 'geo-odds',            col: 1, row: 1 },
     ],
   },
   {
@@ -62,18 +64,21 @@ export const LAYOUTS: LayoutConfig[] = [
       // Row 7-8: crypto(2) + volatility(1)
       { id: 'crypto',              col: 2, row: 2 },
       { id: 'volatility',          col: 1, row: 2 },
-      // Row 9-10: correlation engine(2) + commodities(1)
+      // Row 9-10: hyperliquid(2) + crypto markets(1)
+      { id: 'hyperliquid-account', col: 2, row: 2 },
+      { id: 'crypto-markets',      col: 1, row: 2 },
+      // Row 11-12: correlation engine(2) + commodities(1)
       { id: 'correlation-engine',  col: 2, row: 2 },
       { id: 'commodities',         col: 1, row: 2 },
-      // Row 11: earnings calendar(2) + analyst ratings(1)
+      // Row 13: earnings calendar(2) + analyst ratings(1)
       { id: 'earnings-calendar',   col: 2, row: 1 },
       { id: 'analyst-ratings',     col: 1, row: 1 },
-      // Row 12: ipos earnings(2) + insider trading(1)
+      // Row 14: ipos earnings(2) + insider trading(1)
       { id: 'ipos-earnings',       col: 2, row: 1 },
       { id: 'insider-trading',     col: 1, row: 1 },
-      // Row 13-14: full-width stock screener
+      // Row 15-16: full-width stock screener
       { id: 'stock-screener',      col: 3, row: 2 },
-      // Row 15-16: full-width options chain
+      // Row 17-18: full-width options chain
       { id: 'options-chain',       col: 3, row: 2 },
     ],
   },
@@ -92,9 +97,9 @@ export const LAYOUTS: LayoutConfig[] = [
       // Row 7-8: fixed income(2) + forex(1)
       { id: 'fixed-income',        col: 2, row: 2 },
       { id: 'forex',               col: 1, row: 2 },
-      // Row 9-10: world clock(2) + geopolitics(1)
+      // Row 9-10: world clock(2) + space weather(1)
       { id: 'world-clock',         col: 2, row: 2 },
-      { id: 'geopolitics',         col: 1, row: 2 },
+      { id: 'space-weather',       col: 1, row: 2 },
       // Row 11: daily brief(2) + regulation(1)
       { id: 'daily-brief',         col: 2, row: 1 },
       { id: 'regulation',          col: 1, row: 1 },
@@ -109,21 +114,24 @@ export const LAYOUTS: LayoutConfig[] = [
     panels: [
       // Row 1-2: full-width crypto
       { id: 'crypto',              col: 3, row: 2 },
-      // Row 3-4: btc etf(2) + stablecoins(1)
-      { id: 'btc-etf',             col: 2, row: 2 },
+      // Row 3-4: hyperliquid(2) + stablecoins(1)
+      { id: 'hyperliquid-account', col: 2, row: 2 },
       { id: 'stablecoins',         col: 1, row: 2 },
-      // Row 5-6: ai insights(2) + market radar(1)
-      { id: 'ai-insights',         col: 2, row: 2 },
+      // Row 5-6: btc etf(2) + market radar(1)
+      { id: 'btc-etf',             col: 2, row: 2 },
       { id: 'market-radar',        col: 1, row: 2 },
-      // Row 7: live markets(2) + fintech(1)
+      // Row 7-8: ai insights(2) + fintech(1)
+      { id: 'ai-insights',         col: 2, row: 2 },
+      { id: 'fintech-news',        col: 1, row: 2 },
+      // Row 9: live markets(2) + geo odds(1)
       { id: 'live-markets',        col: 2, row: 1 },
-      { id: 'fintech-news',        col: 1, row: 1 },
-      // Row 8: headlines(2) + geopolitics(1)
+      { id: 'geo-odds',            col: 1, row: 1 },
+      // Row 10: headlines(2) + regulation(1)
       { id: 'headlines',           col: 2, row: 1 },
-      { id: 'geopolitics',         col: 1, row: 1 },
-      // Row 9: daily brief(2) + regulation(1)
-      { id: 'daily-brief',         col: 2, row: 1 },
       { id: 'regulation',          col: 1, row: 1 },
+      // Row 11: daily brief(2) + crypto markets(1)
+      { id: 'daily-brief',         col: 2, row: 1 },
+      { id: 'crypto-markets',      col: 1, row: 1 },
     ],
   },
   {
@@ -132,22 +140,24 @@ export const LAYOUTS: LayoutConfig[] = [
     panels: [
       // Row 1-2: full-width headlines
       { id: 'headlines',           col: 3, row: 2 },
-      // Row 3-4: daily brief(2) + geopolitics(1)
+      // Row 3-4: full-width PizzINT feed
+      { id: 'pizzint-feed',        col: 3, row: 2 },
+      // Row 5-6: daily brief(2) + geo odds(1)
       { id: 'daily-brief',         col: 2, row: 2 },
-      { id: 'geopolitics',         col: 1, row: 2 },
-      // Row 5-6: regulation(2) + market analysis(1)
+      { id: 'geo-odds',            col: 1, row: 2 },
+      // Row 7-8: regulation(2) + market analysis(1)
       { id: 'regulation',          col: 2, row: 2 },
       { id: 'market-analysis-news', col: 1, row: 2 },
-      // Row 7: trade policy(2) + supply chain(1)
+      // Row 9: trade policy(2) + supply chain(1)
       { id: 'trade-policy',        col: 2, row: 1 },
       { id: 'supply-chain',        col: 1, row: 1 },
-      // Row 8: hedge funds(2) + derivatives(1)
+      // Row 10: hedge funds(2) + derivatives(1)
       { id: 'hedge-funds-news',    col: 2, row: 1 },
       { id: 'derivatives-news',    col: 1, row: 1 },
-      // Row 9: energy(2) + real estate(1)
+      // Row 11: energy(2) + real estate(1)
       { id: 'energy',              col: 2, row: 1 },
       { id: 'real-estate',         col: 1, row: 1 },
-      // Row 10: fintech(2) + bond markets(1)
+      // Row 12: fintech(2) + bond markets(1)
       { id: 'fintech-news',        col: 2, row: 1 },
       { id: 'bond-news',           col: 1, row: 1 },
     ],

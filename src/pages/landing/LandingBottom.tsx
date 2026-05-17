@@ -70,7 +70,7 @@ export function DocsSection() {
                 { title: 'Watchlist',       desc: 'Add any ticker symbol to your watchlist. Click a symbol to see detailed charts and data.' },
                 { title: 'Price alerts',    desc: 'Set above/below alerts on watchlist symbols. The dashboard flashes red when triggered.' },
                 { title: 'Command palette', desc: 'Press / to search panels, symbols, and actions from anywhere in the dashboard.' },
-                { title: 'AI Insights',     desc: 'Add your Anthropic API key in the AI Insights panel to generate live market briefs.' },
+                { title: 'AI Insights',     desc: 'Generate Gemini-powered market briefs directly from the AI Insights panel.' },
               ].map(({ title, desc }) => (
                 <div key={title} className="border-b border-zinc-900 pb-3">
                   <p className="text-[12px] text-white mb-0.5">{title}</p>

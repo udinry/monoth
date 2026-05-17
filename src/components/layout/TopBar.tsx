@@ -36,7 +36,7 @@ export function TopBar() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       className="h-8 border-b border-border/60 bg-white dark:bg-[#0a0a0a] flex items-center px-3 shrink-0">
-      <Link to="/" className="font-bold text-[11px] tracking-[2px] uppercase text-foreground hover:opacity-70 transition-opacity">Monoth</Link>
+      <Link to="/" className="font-bold text-[11px] tracking-[2px] uppercase text-foreground hover:opacity-70 transition-opacity">Udbhav Markets</Link>
       <div className="ml-3 flex items-center gap-1">
         {open ? (
           <motion.span

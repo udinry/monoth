@@ -41,7 +41,11 @@ const CYCLE: SpanConfig[] = [
 ]
 
 // All panels default to 1×1. Only override here if a panel truly needs more space.
-const DEFAULT_SPANS: Record<string, SpanConfig> = {}
+const DEFAULT_SPANS: Record<string, SpanConfig> = {
+  'hyperliquid-account': { col: 2, row: 2 },
+  'pizzint-feed': { col: 2, row: 2 },
+  'space-weather': { col: 1, row: 2 },
+}
 
 export const useSpanStore = create<SpanStore>((set, get) => ({
   spans: loadSpans(),
@@ -51,7 +55,9 @@ export const useSpanStore = create<SpanStore>((set, get) => ({
     const idx = CYCLE.findIndex((s) => s.col === current.col && s.row === current.row)
     const next = CYCLE[(idx + 1) % CYCLE.length] ?? { col: 1, row: 1 }
     const def = DEFAULT_SPANS[id] ?? { col: 1, row: 1 }
-    const { [id]: _removed, ...rest } = get().spans
+    const rest = Object.fromEntries(
+      Object.entries(get().spans).filter(([key]) => key !== id)
+    ) as Record<string, SpanConfig>
     const spans: Record<string, SpanConfig> = next.col === def.col && next.row === def.row
       ? rest
       : { ...rest, [id]: next }
@@ -60,7 +66,9 @@ export const useSpanStore = create<SpanStore>((set, get) => ({
   },
   setSpan: (id, col, row) => {
     const def = DEFAULT_SPANS[id] ?? { col: 1, row: 1 }
-    const { [id]: _removed, ...rest } = get().spans
+    const rest = Object.fromEntries(
+      Object.entries(get().spans).filter(([key]) => key !== id)
+    ) as Record<string, SpanConfig>
     const spans: Record<string, SpanConfig> = col === def.col && row === def.row
       ? rest
       : { ...rest, [id]: { col, row } }

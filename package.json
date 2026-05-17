@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:api": "tsx dev-server.ts",
     "dev:full": "vercel dev",
+    "start:prod": "tsx server.ts",
     "prestart": "kill -9 $(lsof -ti:3002) 2>/dev/null; pkill -9 -f 'tsx dev-server' 2>/dev/null; true",
     "start": "concurrently --kill-others -n api,app -c blue,green \"npm run dev:api\" \"sh -c 'until curl -sf http://localhost:3002/api/health?ready > /dev/null 2>&1; do sleep 0.5; done && npm run dev'\"",
     "build": "tsc -b && vite build",
